@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clima Nueva Jersey</title>
+<meta name="claude:search" content="Página personal con tres pestañas: el tiempo de East Orange, Newark y Secaucus con cielo animado, la lectura católica del día con el santo y una oración, y una lectura corta de cultura general. Cada lectura se abre con su propio fondo animado y un botón para volver.">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f1f2f5;--soft:#b9bdc7;--gold:#f5d08a;--aqua:#a5e1ff;--line:#ffffff2e;--glass:#14161c8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+#cielo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+main{max-width:560px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:17px;font-weight:700;color:var(--gold)}
+.pill{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid #ffffff52;background:linear-gradient(#ffffff38,#ffffff14),#0a162447;box-shadow:inset 0 1px 0 #ffffff66,0 4px 14px #0006;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);font-weight:600;transition:background .25s,transform .15s}
+.pill:active{transform:scale(.95)}
+.pill[aria-pressed=true]{background:linear-gradient(#ffffff80,#ffffff47),#0a162447;border-color:#fffc;color:#fff;font-weight:700}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:inset 0 1px 0 #ffffff2b;-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.top span{color:var(--soft);font-size:14px;text-align:end}
+.soft{color:var(--soft)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.card,.hero{animation:entra .45s both cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<main>
+<style>#secs{display:flex;gap:4px;padding:4px;border-radius:99px;border:1px solid #ffffff4d;background:linear-gradient(#ffffff2e,#ffffff12),#0a121fb3;box-shadow:inset 0 1px 0 #ffffff59,0 6px 20px #0007;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#secs[hidden]{display:none}#secs button{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:99px;font-size:15px;font-weight:600;white-space:nowrap;transition:background .3s,color .3s}#secs svg{width:19px;height:19px;vertical-align:-4px;margin-inline-end:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#secs [aria-pressed=true]{background:linear-gradient(var(--c),var(--c2));color:var(--t)}#secs [data-s=clima]{--c:#bfe2ff;--c2:#7fbcf5;--t:#04203c}#secs [data-s=lectura]{--c:#ffc6d2;--c2:#ea8aa2;--t:#42071a}#secs [data-s=dato]{--c:#d5f5b4;--c2:#9bd46a;--t:#16300a}
+#marco{position:fixed;inset:0;z-index:20;width:100%;height:100%;border:0;background:#0b1020}#marco[hidden]{display:none}
+.leyendo{overflow:hidden}.leyendo #secs{position:fixed;z-index:21;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:540px;margin:auto;transition:transform .35s}.leyendo #secs.baja{transform:translateY(160%)}</style>
+<nav id="secs" aria-label="Secciones" hidden></nav>
+<style>#tabs{display:flex;gap:6px}#tabs .pill{flex:1 1 auto;font-size:clamp(13px,3.7vw,15px);padding:0 7px;white-space:nowrap}.fila{display:flex;gap:6px;align-items:center}.fila .pill{min-height:44px;font-size:14px;padding:0 16px}.fila .fin{margin-inline-start:auto}
+#nota{font-size:14px;line-height:1.4;padding:12px 16px;border-radius:18px}#nota button{color:var(--gold);font-weight:700;min-height:44px;padding:0 4px}</style>
+<nav id="tabs" aria-label="Ciudades"></nav>
+<div class="fila"><button class="pill" id="hoy">Hoy</button><button class="pill" id="man">Mañana</button><button class="pill fin" id="unidad"></button></div>
+<p id="nota" class="card" hidden></p>
+<div id="todo" style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr)"><p class="card">Buscando el pronóstico…</p></div>
+<div class="fila" style="justify-content:center"><button class="pill" id="mover"></button><button class="pill" id="otra">Actualizar</button></div>
+</main>
+<iframe id="marco" title="Lectura" hidden></iframe>
+<style>
+.hero{min-height:52svh;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:28px 6px 18px;text-shadow:0 2px 14px #000a}
+.hero .ti{grid-column:1/-1;align-self:end}.hero{align-content:end}.hero h1{font-size:34px;line-height:1.05;font-weight:800}.hero .g{font-size:clamp(88px,29vw,132px);line-height:.95;font-weight:800;letter-spacing:-.04em;color:#fff}
+.hero .c{font-size:22px;font-weight:700}.hero svg{width:min(36vw,170px);animation:flota 3.6s ease-in-out infinite;filter:drop-shadow(0 12px 18px #0008)}
+@keyframes flota{50%{transform:translateY(-9px) rotate(1.6deg)}}
+.alerta{display:flex;gap:12px;align-items:center;border-color:#f5d08a99}.alerta b{color:var(--gold)}.alerta p{font-size:15px}
+.horas{display:flex;gap:4px;overflow-x:auto;margin:0 -16px -4px;padding:0 12px 4px;scrollbar-width:none}.horas div{flex:0 0 58px;text-align:center;font-size:14px;display:grid;gap:5px;justify-items:center;padding:8px 0;border-radius:16px}.horas .ya{background:#ffffff24}.horas b{font-size:18px}.horas i{font-style:normal;color:var(--aqua)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos .card{padding:14px 16px}.dos b{display:block;font-size:30px;line-height:1.15;font-weight:800}.dos span{font-size:14px;color:var(--soft)}
+.med{height:14px;border-radius:9px;background:#ffffff2b;position:relative;margin:4px 0 10px}.med i{position:absolute;inset-block:0;border-radius:9px;background:linear-gradient(90deg,#a5e1ff,#f5d08a)}
+.par{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.par b{text-align:end}
+svg text{fill:var(--soft);font:13px Figtree,sans-serif}.gr{width:100%;height:170px;display:block;touch-action:pan-y}
+.cie{display:flex;gap:20px;align-items:center}.cie svg{width:128px;flex:none}.cie div{flex:1}.cie i,.pt{display:inline-block;width:10px;height:10px;border-radius:9px;margin-inline-end:8px}
+.ropa{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:9px 0}.ropa+.ropa{border-top:1px solid #ffffff1f}.ropa svg{width:44px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-weight:500;color:var(--soft);font-size:13px;text-align:end;padding:4px 0}td{padding:9px 0;text-align:end;border-top:1px solid #ffffff1a}td:first-child,th:first-child{text-align:start;color:var(--soft)}td svg{vertical-align:-5px}
+.cmp{padding:9px 0}.cmp .par{padding:0 0 6px}a{color:var(--gold);display:block;padding:10px 0}
+</style>
+<script src="datos.js"></script>
+<script src="pagina.js"></script>
+<script src="cielo.js"></script><script>
+{ // Secciones: clima, lectura católica y dato del día. Cada lectura se abre encima, con su botón para volver
+const S={clima:["Clima",'<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 11.200A3.500 3.500 0 0 0 7 18Z"/>'],lectura:["Iglesia",'<path d="M12 3v18M6.500 8.500h11"/>'],dato:["Dato del día",'<path d="M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0Z"/>']};
+const q=i=>document.getElementById(i),hay=[],pide=()=>location.hash.slice(1),ciudad=()=>"#"+TABS[tab].toLowerCase().replace(" ","-");let actual="clima",movia=null;
+const pon=(m,h,s)=>{try{history[m](s,"",h)}catch{}};
+function barra(){q("secs").hidden=!hay.length;q("secs").innerHTML=["clima",...hay].map(k=>`<button data-s="${k}" aria-pressed="${k===actual}"><svg viewBox="0 0 24 24" aria-hidden="true">${S[k][1]}</svg>${S[k][0]}</button>`).join("")}
+function marco(k){const v=q("marco"),m=document.createElement("iframe");m.id="marco";m.title=S[k][0];m.src=k+".html";
+  m.onload=()=>{try{const w=m.contentWindow;w.postMessage({hay},"*");let y=0;w.addEventListener("scroll",()=>{const n=w.scrollY;if(Math.abs(n-y)>8){q("secs").classList.toggle("baja",n>y&&n>60);y=n}},{passive:true})}catch{}};v.replaceWith(m)}
+// guarda: "nuevo" al entrar desde el clima, "cambia" entre lecturas, nada al usar el botón atrás del teléfono
+function abre(k,guarda){const fuera=k!=="clima";if(fuera&&!hay.includes(k))return;if(fuera&&k!==actual)marco(k);if(!fuera)q("marco").hidden=true;
+  if(fuera&&guarda)pon(actual==="clima"?"pushState":"replaceState","#"+k,{s:k});
+  actual=k;document.documentElement.classList.toggle("leyendo",fuera);q("secs").classList.remove("baja");
+  if(fuera&&movia===null){movia=mueve;mueve=false}else if(!fuera&&movia!==null){mueve=movia;movia=null;arranca()}barra()}
+function volver(){if(actual==="clima")return;if(history.state?.s)history.back();setTimeout(()=>{if(actual!=="clima"){abre("clima");pon("replaceState",ciudad(),null)}},250)}
+q("secs").onclick=e=>{const k=e.target.closest("button")?.dataset.s;if(k&&k!==actual)k==="clima"?volver():abre(k,1)};
+addEventListener("message",e=>{if(e.source!==q("marco").contentWindow)return;if(e.data?.volver)volver();else if(S[e.data?.abre])abre(e.data.abre,1)});
+const sigue=()=>{const k=pide();hay.includes(k)?k!==actual&&abre(k):actual!=="clima"&&abre("clima")};addEventListener("popstate",sigue);
+addEventListener("hashchange",sigue);
+(async()=>{const k0=pide();for(const k of["lectura","dato"])try{if((await fetch(k+".html",{cache:"no-store"})).ok)hay.push(k)}catch{}
+  barra();if(hay.includes(k0)){pon("replaceState",ciudad(),null);abre(k0,1)}})()}
+</script>
+</body></html>

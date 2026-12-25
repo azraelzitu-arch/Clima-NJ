@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clima Nueva Jersey</title>
+<meta name="claude:search" content="Informe del tiempo de East Orange, Newark y Secaucus, con un resumen de las tres. Página vertical negra con píldoras y tarjetas de cristal, y un cielo animado con lluvia, nieve, sol o nubes según el pronóstico. Temperatura, lluvia por hora, viento, ropa y avisos oficiales.">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f1f2f5;--soft:#b9bdc7;--gold:#f5d08a;--aqua:#a5e1ff;--line:#ffffff2e;--glass:#14161c8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+#cielo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+main{max-width:560px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:17px;font-weight:700;color:var(--gold)}
+.pill{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid #ffffff52;background:linear-gradient(#ffffff38,#ffffff14),#0a162447;box-shadow:inset 0 1px 0 #ffffff66,0 4px 14px #0006;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);font-weight:600;transition:background .25s,transform .15s}
+.pill:active{transform:scale(.95)}
+.pill[aria-pressed=true]{background:linear-gradient(#ffffff80,#ffffff47),#0a162447;border-color:#fffc;color:#fff;font-weight:700}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:inset 0 1px 0 #ffffff2b;-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.top span{color:var(--soft);font-size:14px;text-align:end}
+.soft{color:var(--soft)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.card,.hero{animation:entra .45s both cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<main>
+<style>#tabs{display:flex;gap:6px}#tabs .pill{flex:1 1 auto;font-size:clamp(13px,3.7vw,15px);padding:0 7px;white-space:nowrap}.fila{display:flex;gap:6px;align-items:center}.fila .pill{min-height:44px;font-size:14px;padding:0 16px}.fila .fin{margin-inline-start:auto}
+#nota{font-size:14px;line-height:1.4;padding:12px 16px;border-radius:18px}#nota button{color:var(--gold);font-weight:700;min-height:44px;padding:0 4px}</style>
+<nav id="tabs" aria-label="Ciudades"></nav>
+<div class="fila"><button class="pill" id="hoy">Hoy</button><button class="pill" id="man">Mañana</button><button class="pill fin" id="unidad"></button></div>
+<p id="nota" class="card" hidden></p>
+<div id="todo" style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr)"><p class="card">Buscando el pronóstico…</p></div>
+<div class="fila" style="justify-content:center"><button class="pill" id="mover"></button><button class="pill" id="otra">Actualizar</button></div>
+</main>
+<style>
+.hero{min-height:52svh;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:28px 6px 18px;text-shadow:0 2px 14px #000a}
+.hero .ti{grid-column:1/-1;align-self:end}.hero{align-content:end}.hero h1{font-size:34px;line-height:1.05;font-weight:800}.hero .g{font-size:clamp(88px,29vw,132px);line-height:.95;font-weight:800;letter-spacing:-.04em;color:#fff}
+.hero .c{font-size:22px;font-weight:700}.hero svg{width:min(36vw,170px);animation:flota 3.6s ease-in-out infinite;filter:drop-shadow(0 12px 18px #0008)}
+@keyframes flota{50%{transform:translateY(-9px) rotate(1.6deg)}}
+.alerta{display:flex;gap:12px;align-items:center;border-color:#f5d08a99}.alerta b{color:var(--gold)}.alerta p{font-size:15px}
+.horas{display:flex;gap:4px;overflow-x:auto;margin:0 -16px -4px;padding:0 12px 4px;scrollbar-width:none}.horas div{flex:0 0 58px;text-align:center;font-size:14px;display:grid;gap:5px;justify-items:center;padding:8px 0;border-radius:16px}.horas .ya{background:#ffffff24}.horas b{font-size:18px}.horas i{font-style:normal;color:var(--aqua)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dos .card{padding:14px 16px}.dos b{display:block;font-size:30px;line-height:1.15;font-weight:800}.dos span{font-size:14px;color:var(--soft)}
+.med{height:14px;border-radius:9px;background:#ffffff2b;position:relative;margin:4px 0 10px}.med i{position:absolute;inset-block:0;border-radius:9px;background:linear-gradient(90deg,#a5e1ff,#f5d08a)}
+.par{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.par b{text-align:end}
+svg text{fill:var(--soft);font:13px Figtree,sans-serif}.gr{width:100%;height:170px;display:block;touch-action:pan-y}
+.cie{display:flex;gap:20px;align-items:center}.cie svg{width:128px;flex:none}.cie div{flex:1}.cie i,.pt{display:inline-block;width:10px;height:10px;border-radius:9px;margin-inline-end:8px}
+.ropa{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:9px 0}.ropa+.ropa{border-top:1px solid #ffffff1f}.ropa svg{width:44px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-weight:500;color:var(--soft);font-size:13px;text-align:end;padding:4px 0}td{padding:9px 0;text-align:end;border-top:1px solid #ffffff1a}td:first-child,th:first-child{text-align:start;color:var(--soft)}td svg{vertical-align:-5px}
+.cmp{padding:9px 0}.cmp .par{padding:0 0 6px}a{color:var(--gold);display:block;padding:10px 0}
+</style>
+<script>
+{
+const SOFT="#A9ADB5",GOLD="#F5D08A",AQUA="#A5E1FF",INK="#E5E7EB";
+const PLACES = [
+  { name: "East Orange", county: "Essex", lat: 40.77, lon: -74.2 },
+  { name: "Newark", county: "Essex", lat: 40.74, lon: -74.17 },
+  { name: "Secaucus", county: "Hudson", lat: 40.79, lon: -74.06 },
+];
+const COUNTIES = { Essex: "NJC013", Hudson: "NJC017" }, ZONE = "America/New_York", LAST = PLACES.length;
+const TABS = [...PLACES.map(p => p.name), "Resumen"];
+
+const DAY=864e5;
+const isWhite = c => (c >= 71 && c <= 77) || c === 85 || c === 86, isWet = c => c >= 51 && !isWhite(c);
+const kindOf = c => (c <= 1 ? "clear" : c === 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : isWhite(c) ? "snow" : c >= 95 ? "storm" : c <= 57 ? "drizzle" : "rain");
+const wordOf = c => (c <= 1 ? "Despejado" : c === 2 ? "Algo nublado" : c === 3 ? "Nublado" : c <= 48 ? "Niebla" : [56, 57, 66, 67].includes(c) ? "Lluvia helada" : c <= 57 ? "Llovizna" : c <= 61 ? "Lluvia ligera" : c <= 63 ? "Lluvia" : c <= 67 ? "Lluvia fuerte"
+  : c === 71 ? "Nieve ligera" : c <= 73 ? "Nieve" : c <= 75 ? "Nieve fuerte" : c <= 77 ? "Nieve" : c <= 81 ? "Chubascos" : c === 82 ? "Lluvia fuerte" : c <= 86 ? "Nevadas" : "Tormenta");
+const SKIES = [["Claro", GOLD, c => c <= 1], ["Parcial", "#CDB98F", c => c === 2], ["Nublado", "#8D929C", c => c === 3 || (c >= 45 && c <= 48)], ["Lluvia", AQUA, isWet], ["Nieve", "#FFFFFF", isWhite]];
+const uvWord = v => (v < 3 ? "Bajo" : v < 6 ? "Moderado" : v < 8 ? "Alto" : v < 11 ? "Muy alto" : "Extremo");
+const EVENTS = { "Winter Weather Advisory": "Aviso de clima invernal", "Winter Storm Warning": "Alerta de tormenta invernal", "Winter Storm Watch": "Vigilancia de tormenta invernal", "Blizzard Warning": "Alerta de ventisca", "Ice Storm Warning": "Alerta de tormenta de hielo",
+  "Wind Advisory": "Aviso de viento", "High Wind Warning": "Alerta de vientos fuertes", "High Wind Watch": "Vigilancia de vientos fuertes", "Flood Watch": "Vigilancia de inundación", "Flood Warning": "Alerta de inundación", "Flood Advisory": "Aviso de inundación",
+  "Flash Flood Warning": "Alerta de inundación repentina", "Flash Flood Watch": "Vigilancia de inundación repentina", "Coastal Flood Advisory": "Aviso de inundación costera", "Coastal Flood Warning": "Alerta de inundación costera", "Coastal Flood Watch": "Vigilancia de inundación costera",
+  "Heat Advisory": "Aviso de calor", "Extreme Heat Warning": "Alerta de calor extremo", "Extreme Heat Watch": "Vigilancia de calor extremo", "Cold Weather Advisory": "Aviso de frío", "Extreme Cold Warning": "Alerta de frío extremo", "Extreme Cold Watch": "Vigilancia de frío extremo", "Freeze Warning": "Alerta de helada", "Frost Advisory": "Aviso de escarcha",
+  "Dense Fog Advisory": "Aviso de niebla densa", "Air Quality Alert": "Alerta de calidad del aire", "Severe Thunderstorm Warning": "Alerta de tormenta severa", "Severe Thunderstorm Watch": "Vigilancia de tormenta severa", "Tornado Warning": "Alerta de tornado", "Tornado Watch": "Vigilancia de tornado",
+  "Red Flag Warning": "Alerta de incendios", "Special Weather Statement": "Comunicado especial del tiempo", "Hazardous Weather Outlook": "Perspectiva de tiempo peligroso", "Tropical Storm Warning": "Alerta de tormenta tropical", "Tropical Storm Watch": "Vigilancia de tormenta tropical", "Hurricane Warning": "Alerta de huracán", "Hurricane Watch": "Vigilancia de huracán" };
+
+// Promedio de las tres: media de cada número y, del cielo, el valor del medio
+const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1];
+const blend = days => Object.fromEntries(Object.keys(days[0]).map(key => {
+  const all = days.map(d => d[key]), one = key === "code" || key === "codes" ? middle : mean;
+  return [key, Array.isArray(all[0]) ? all[0].map((_, i) => one(all.map(a => a[i]))) : one(all)];
+}));
+
+// Qué ponerse, por sensación térmica en °C
+const wearOf = (feel, chance, white) => { const [art, words] = feel < 0 ? ["coat", "Abrigo grueso, gorro y guantes"] : feel < 8 ? ["coat", "Abrigo y bufanda"] : feel < 15 ? ["jacket", "Chaqueta"] : feel < 21 ? ["jacket", "Suéter ligero"] : feel < 28 ? ["tee", "Camiseta"] : ["tee", "Ropa fresca y gorra"];
+  return { art, words, extra: chance >= 40 ? (white ? "botas" : "paraguas") : "" }; };
+const momentsOf = d => [["Mañana", 6], ["Tarde", 12], ["Noche", 18]].map(([name, from]) => {
+  const part = key => d[key].slice(from, from + 6), feel = mean(part("feels")), chance = Math.max(...part("chances"));
+  return { name, feel, chance, ...wearOf(feel, chance, part("codes").some(isWhite)) };
+});
+
+const ART = {
+  rain: [["l", "M50 12V50", SOFT, 3], ["p", "M12 40Q14 6 50 6Q86 6 88 40Q78 32 69 40Q59 32 50 40Q41 32 31 40Q22 32 12 40Z", "#D9DCE2"], ["p", "M37 38Q39 12 50 6Q61 12 63 38Q56 34 50 40Q44 34 37 38Z", GOLD], ["p", "M26 98Q26 70 50 70Q74 70 74 98Z", GOLD], ["l", "M50 78V98", "#B98F48", 2],
+    ["c", 35, 49, 9, "#8FBF7F"], ["c", 65, 49, 9, "#8FBF7F"], ["p", "M24 63a26 17 0 1 0 52 0a26 17 0 1 0-52 0Z", "#8FBF7F"], ["c", 35, 48, 5.6, "#FFFFFF"], ["c", 65, 48, 5.6, "#FFFFFF"], ["c", 36, 49, 2.8, "#16181C"], ["c", 64, 49, 2.8, "#16181C"], ["l", "M39 66Q50 74 61 66", "#2F4A2B", 2.4], ["c", 31, 65, 3.4, "#E8A48F"], ["c", 69, 65, 3.4, "#E8A48F"]],
+  snow: [["p", "M30 96L46 88V96ZM70 96L54 88V96Z", "#E2A24E"], ["p", "M50 18C72 18 80 42 80 66C80 86 68 94 50 94C32 94 20 86 20 66C20 42 28 18 50 18Z", "#5A5F6A"], ["p", "M50 42C64 42 69 56 69 70C69 84 61 90 50 90C39 90 31 84 31 70C31 56 36 42 50 42Z", "#F6F7F9"], ["c", 40, 37, 5.4, "#FFFFFF"], ["c", 60, 37, 5.4, "#FFFFFF"], ["c", 41, 38, 2.7, "#16181C"], ["c", 59, 38, 2.7, "#16181C"], ["p", "M44 42H56L50 50Z", "#F0B45A"],
+    ["l", "M27 56Q50 67 73 56", "#C9574B", 8], ["l", "M62 61L66 78", "#C9574B", 8], ["p", "M28 27Q30 5 50 5Q70 5 72 27Q50 19 28 27Z", GOLD], ["l", "M29 27Q50 19 71 27", "#FFFFFF", 6], ["c", 50, 5, 5, "#FFFFFF"]],
+  sun: [["l", "M41 88V96M59 88V96", "#E08A4B", 4], ["c", 50, 59, 31, GOLD], ["p", "M18 58Q8 66 15 76Q22 74 24 68ZM82 58Q92 66 85 76Q78 74 76 68Z", "#E4B663"], ["p", "M25 46H75V51Q73 63 62 63Q54 63 52 53H48Q46 63 38 63Q27 63 25 51Z", "#1B1C20"], ["l", "M31 50L35 56M57 50L61 56", "#8D929C", 2], ["p", "M44 65H56L50 73Z", "#E08A4B"], ["p", "M34 32Q36 10 50 10Q64 10 66 32Z", "#EFE3C6"], ["l", "M35 28Q50 32 65 28", "#C9574B", 5], ["p", "M14 34Q50 22 86 34Q50 44 14 34Z", "#EFE3C6"]],
+  cloud: [["l", "M40 74V94M60 74V94", "#6A6E78", 6], ["c", 27, 52, 14, "#D9DCE2"], ["c", 40, 37, 16, "#D9DCE2"], ["c", 60, 36, 16, "#D9DCE2"], ["c", 74, 52, 14, "#D9DCE2"], ["c", 62, 68, 15, "#D9DCE2"], ["c", 38, 68, 15, "#D9DCE2"], ["c", 50, 54, 20, "#D9DCE2"], ["p", "M36 50L24 46Q26 56 37 56ZM64 50L76 46Q74 56 63 56Z", "#6A6E78"], ["p", "M36 54a14 17 0 1 0 28 0a14 17 0 1 0-28 0Z", "#6A6E78"], ["c", 50, 37, 8, "#EDEFF2"], ["c", 44, 52, 3.6, "#FFFFFF"], ["c", 56, 52, 3.6, "#FFFFFF"], ["c", 44.6, 52.6, 1.8, "#16181C"], ["c", 55.4, 52.6, 1.8, "#16181C"], ["l", "M46 62Q50 65 54 62", "#EDEFF2", 1.8]],
+};
+const mascotOf = c => (isWhite(c) ? "snow" : isWet(c) ? "rain" : c <= 2 ? "sun" : "cloud");
+const MASCOTS = { snow: "Pingüino con gorro y bufanda", rain: "Ranita con impermeable y paraguas", sun: "Pollito con gafas de sol", cloud: "Ovejita de nube" };
+const CLOTHES = { coat: "M8 3L12 5L16 3L21 7L20 14L17.6 13.6V22H6.4V13.6L4 14L3 7Z", jacket: "M8 3L12 6L16 3L21 7L20 16L17.4 15.6V18H6.6V15.6L4 16L3 7Z", tee: "M8 3Q12 7 16 3L22 7L19.6 11.4L17 10V20H7V10L4.4 11.4L2 7Z" };
+const SKY = { low: "M5 17.4C3.3 17.4 2 16.1 2 14.4C2 12.9 3.1 11.6 4.6 11.4C5.3 9.6 7 8.4 9 8.4C11.4 8.4 13.3 10.1 13.7 12.4C14.9 12.7 15.8 13.7 15.8 14.9C15.8 16.3 14.7 17.4 13.3 17.4Z", mid: "M5.6 15.6C3.7 15.6 2.2 14.1 2.2 12.2C2.2 10.5 3.5 9 5.2 8.8C6 6.4 7.9 4.6 10.2 4.6C12.9 4.6 15.1 6.8 15.5 9.6C16.9 9.9 17.8 11.2 17.8 12.6C17.8 14.3 16.6 15.6 15 15.6Z", high: "M5.6 12.4C3.7 12.4 2.2 10.9 2.2 9C2.2 7.3 3.5 5.8 5.2 5.6C6 3.6 7.9 2.2 10.2 2.2C12.9 2.2 15.1 4.2 15.5 6.8C16.9 7.1 17.8 8.2 17.8 9.6C17.8 11.2 16.6 12.4 15 12.4Z",
+  rain: "M6.4 14.6L5.4 17.8M10.4 14.6L9.4 17.8M14.4 14.6L13.4 17.8", drizzle: "M6 14.8L5.7 15.8M10 16.6L9.7 17.6M14 14.8L13.7 15.8", snow: "M6 15.2L6 15.3M10 15.2L10 15.3M14 15.2L14 15.3M8 17.8L8 17.9M12 17.8L12 17.9", fog: "M4 14.9L14 14.9M6 17.6L16 17.6", storm: "M10.8 13.2L7.6 16.6L9.8 16.6L9 19.4L12.6 15.6L10.2 15.6Z" };
+
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const save=(k,v)=>{try{localStorage.setItem("clima-"+k,JSON.stringify(v))}catch{}},read=k=>{try{return JSON.parse(localStorage.getItem("clima-"+k))}catch{return null}};
+const slug=t=>t.toLowerCase().replace(" ","-"),fromHash=()=>{const i=TABS.findIndex(t=>"#"+slug(t)===location.hash);return i<0?0:i};
+let tab=fromHash(),dia=1,F=(read("unidad")??"f")==="f",datos=null,avisos={},ejemplo=false,mueve=read("mueve")??!matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+// ---------- Datos ----------
+const URL_CLIMA="https://api.open-meteo.com/v1/forecast?latitude="+PLACES.map(p=>p.lat)+"&longitude="+PLACES.map(p=>p.lon)+"&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,uv_index_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset&forecast_days=4&timezone=America%2FNew_York";
+const lee=todo=>todo.map(({hourly:h,daily:d})=>[0,1].map(k=>{
+  const a=h.time.findIndex(t=>t.startsWith(d.time[k])),de=(c,m=0)=>h[c].slice(a+m,a+m+24).map(v=>v??0),hora=t=>+t.slice(11,13)+t.slice(14,16)/60;
+  return{fecha:d.time[k],code:d.weather_code[k]??3,hi:d.temperature_2m_max[k],lo:d.temperature_2m_min[k],feelHi:d.apparent_temperature_max[k],feelLo:d.apparent_temperature_min[k],uv:d.uv_index_max[k]??0,rain:d.precipitation_sum[k]??0,snow:d.snowfall_sum[k]??0,wind:d.wind_speed_10m_max[k]??0,gust:d.wind_gusts_10m_max[k]??0,sale:hora(d.sunrise[k]),pone:hora(d.sunset[k]),
+    humidity:mean(de("relative_humidity_2m")),temps:de("temperature_2m"),feels:de("apparent_temperature"),codes:de("weather_code"),winds:de("wind_speed_10m"),chances:de("precipitation_probability",1)}}));
+// Ejemplo: solo donde la vista previa no deja pedir datos en vivo. Cada ciudad con otro cielo
+function muestra(){
+  const curva=[-4,-5,-5,-6,-6,-7,-7,-6,-4,-2,0,2,3,4,4,3,2,0,-1,-2,-2,-3,-3,-4],y=new Intl.DateTimeFormat("en-CA",{timeZone:ZONE}),
+  hace=(k,code,base,prob,rain,snow)=>{const temps=curva.map((c,i)=>base+c+(i*7%5)/10),feels=temps.map((t,i)=>t-3-(i%4)/2),moja=code>50;
+    return{fecha:y.format(Date.now()+k*DAY),code,hi:Math.max(...temps),lo:Math.min(...temps),feelHi:Math.max(...feels),feelLo:Math.min(...feels),uv:code<3?3:1,rain,snow,wind:19,gust:37,sale:7.32,pone:16.57,humidity:moja?78:54,temps,feels,codes:curva.map((_,i)=>moja&&(i<7||i>19)?3:code),winds:curva.map((_,i)=>11+i*5%9),chances:curva.map((_,i)=>Math.round(Math.max(0,prob-Math.abs(13-i)*prob/11)))}};
+  return[[hace(0,3,3,10,0,0),hace(1,73,-1,82,5,4.2)],[hace(0,95,9,75,14,0),hace(1,63,7,88,11,0)],[hace(0,45,5,15,0,0),hace(1,0,8,4,0,0)]];
+}
+let cerrado=false;addEventListener("securitypolicyviolation",()=>cerrado=true);
+const nota=(html)=>{$("nota").hidden=!html;$("nota").innerHTML=html||""};
+async function carga(){
+  $("otra").textContent="Actualizando…";
+  try{
+    const r=await fetch(URL_CLIMA);if(!r.ok)throw Error(r.status);
+    datos=lee(await r.json());ejemplo=false;save("datos",{at:Date.now(),datos});nota("");
+    await Promise.all(Object.entries(COUNTIES).map(async([c,z])=>{try{const q=await fetch("https://api.weather.gov/alerts/active?zone="+z);if(!q.ok)throw 0;
+      avisos[c]=(await q.json()).features.map(f=>f.properties).filter(p=>p.status==="Actual"&&p.messageType!=="Cancel").map(p=>({n:EVENTS[p.event]??p.event,h:Date.parse(p.ends??p.expires)||0})).filter((a,i,t)=>t.findIndex(b=>b.n===a.n)===i)}catch{avisos[c]=null}}));
+  }catch{
+    await new Promise(r=>setTimeout(r,50));
+    const v=read("datos"),hoy=new Intl.DateTimeFormat("en-CA",{timeZone:ZONE}).format(Date.now());
+    if(cerrado){datos=muestra();ejemplo=true;nota("<b>Vista previa con datos de ejemplo.</b> Aquí no se permite pedir el clima en vivo. Publicada en tu propia dirección, la página carga el pronóstico real.")}
+    else if(v?.datos?.[0]?.[0]?.fecha===hoy){datos=v.datos;nota("Sin conexión. Este es el pronóstico guardado a las "+new Date(v.at).toLocaleTimeString("es",{hour:"numeric",minute:"2-digit"})+".")}
+    else if(!datos){$("todo").innerHTML='<p class="card">No se pudo cargar el pronóstico. Revisa la conexión y toca Actualizar.</p>'}
+    else nota("No se pudo actualizar. Los datos son de la última carga.");
+  }
+  $("otra").textContent="Actualizar";if(datos)pinta();
+}
+
+// ---------- Palabras y dibujos ----------
+const num=c=>String(Math.round(F?c*1.8+32:c)||0).replace("-","−"),deg=c=>num(c)+"°",vel=v=>F?Math.round(v/1.609)+" mph":Math.round(v)+" km/h",hr=h=>(h%12||12)+(h%24<12?" am":" pm");
+const cuanto=d=>d.snow>=.1?(F?(d.snow/2.54).toFixed(1)+" in":d.snow.toFixed(1)+" cm"):F?(d.rain/25.4).toFixed(2)+" in":d.rain.toFixed(1)+" mm";
+const forma=([k,...v])=>k==="c"?`<circle cx="${v[0]}" cy="${v[1]}" r="${v[2]}" fill="${v[3]}"/>`:k==="p"?`<path d="${v[0]}" fill="${v[1]}"/>`:`<path d="${v[0]}" fill="none" stroke="${v[1]}" stroke-width="${v[2]}" stroke-linecap="round"/>`;
+const mascota=c=>`<svg viewBox="0 0 100 100" role="img" aria-label="${MASCOTS[mascotOf(c)]}">${ART[mascotOf(c)].map(forma).join("")}</svg>`;
+const prenda=w=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CLOTHES[w.art]}" fill="${w.art==="tee"?INK:GOLD}"/>${w.art==="tee"?"":`<path d="${w.art==="coat"?"M12 6V22":"M12 7V18"}" stroke="#6B5426" stroke-width="1.4"/>`}${w.art==="coat"?'<path d="M8.6 4.4Q12 9 15.4 4.4" fill="none" stroke="#C9574B" stroke-width="2.6"/>':""}</svg>`;
+const icono=(c,noche,s=24)=>{const k=kindOf(c),sol=noche?INK:GOLD;
+  if(
